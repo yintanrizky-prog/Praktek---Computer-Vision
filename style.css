@@ -150,6 +150,17 @@ input:focus, select:focus {
   color: #f8fafc;
 }
 
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
 .btn.danger-outline {
   background: transparent;
   border: 1px solid #f87171;
@@ -408,4 +419,126 @@ video, #output-canvas {
   border-top: 1px solid #334155;
   text-align: center;
   line-height: 1.4;
+}
+
+/* Modal Peraturan Sebelum Main */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+.modal-header h2 {
+  font-size: 1.15rem;
+  color: #f8fafc;
+  margin-top: 2px;
+}
+
+.btn-close {
+  background: transparent;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-close:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.aturan-fokus {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.aturan-fokus strong {
+  color: #38bdf8;
+}
+
+.aturan-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.aturan-list strong {
+  color: #f8fafc;
+}
+
+.aturan-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.aturan-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }

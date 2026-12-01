@@ -71,6 +71,8 @@ const el = {
   btnBuatRoom: document.getElementById("btn-buat-room"),
   inputKodeRoom: document.getElementById("input-kode-room"),
   btnGabungRoom: document.getElementById("btn-gabung-room"),
+  btnBukaAturan: document.getElementById("btn-buka-aturan"),
+  btnBukaAturanRoom: document.getElementById("btn-buka-aturan-room"),
   roomSetup: document.getElementById("room-setup"),
   roomInfo: document.getElementById("room-info"),
   badgeRoom: document.getElementById("badge-room"),
@@ -105,7 +107,13 @@ const el = {
   akhirSkorLawan: document.getElementById("akhir-skor-lawan"),
   hasilDetail: document.getElementById("hasil-detail"),
   btnMainLagi: document.getElementById("btn-main-lagi"),
-  statusBar: document.getElementById("status-bar")
+  statusBar: document.getElementById("status-bar"),
+  modalAturan: document.getElementById("modal-aturan"),
+  aturanFokusGerakan: document.getElementById("aturan-fokus-gerakan"),
+  checkboxSetujuAturan: document.getElementById("checkbox-setuju-aturan"),
+  btnKonfirmasiAturan: document.getElementById("btn-konfirmasi-aturan"),
+  btnBatalAturan: document.getElementById("btn-batal-aturan"),
+  btnTutupAturan: document.getElementById("btn-tutup-aturan")
 };
 
 const ctx = el.canvas.getContext("2d");
@@ -134,6 +142,9 @@ let koneksiPeer = null;
 let adalahHost = false;
 let kodeRoomAktif = "";
 
+let aturanDisetujui = false;
+let aksiTertundaSetelahAturan = null;
+
 function setStatus(teks) {
   el.statusBar.textContent = teks;
 }
@@ -148,6 +159,12 @@ function perbaruiLabelPemain() {
   el.akhirNamaKamu.textContent = getNamaKamu();
 }
 
+function perbaruiFokusAturan() {
+  const cfg = KONFIG_GERAKAN[el.selectGerakan.value] || KONFIG_GERAKAN.squat;
+  el.aturanFokusGerakan.innerHTML =
+    `<strong>Gerakan Terpilih: ${cfg.nama}</strong> — ${cfg.instruksi}.`;
+}
+
 function perbaruiInfoGerakan() {
   modeGerakan = el.selectGerakan.value;
   durasiTerpilih = parseInt(el.selectDurasi.value, 10) || 30;
@@ -156,12 +173,40 @@ function perbaruiInfoGerakan() {
   el.hudGerakanLabel.textContent = cfg.nama;
   el.guideTitle.textContent = cfg.judulPanduan;
   el.countdownInstruksi.textContent = cfg.instruksi;
+  perbaruiFokusAturan();
+
   if (fasePermainan === "idle") {
     waktuSisa = durasiTerpilih;
     el.hudWaktu.textContent = String(waktuSisa);
   }
   faseRep = "atas";
   sudutHalus = null;
+}
+
+function bukaModalAturan(aksiSetelahSetuju = null) {
+  aksiTertundaSetelahAturan = aksiSetelahSetuju;
+  perbaruiFokusAturan();
+  el.checkboxSetujuAturan.checked = aturanDisetujui;
+  el.btnKonfirmasiAturan.disabled = !aturanDisetujui;
+  el.btnKonfirmasiAturan.textContent = aksiSetelahSetuju
+    ? "Setuju & Mulai (7s)"
+    : "Setuju & Simpan";
+  el.modalAturan.classList.remove("hidden");
+}
+
+function tutupModalAturan(batalkanAksi = true) {
+  el.modalAturan.classList.add("hidden");
+  if (batalkanAksi) {
+    aksiTertundaSetelahAturan = null;
+  }
+}
+
+function jalankanDenganAturan(aksi) {
+  if (aturanDisetujui) {
+    aksi();
+    return;
+  }
+  bukaModalAturan(aksi);
 }
 
 function hitungSudut(a, b, c) {
@@ -664,6 +709,15 @@ async function inisialisasi() {
   }
 }
 
+function mulaiDuelHost() {
+  kirimDataPeer({
+    tipe: "mulai",
+    gerakan: el.selectGerakan.value,
+    durasi: parseInt(el.selectDurasi.value, 10) || 30
+  });
+  mulaiPersiapan(7);
+}
+
 el.inputNama.addEventListener("input", perbaruiLabelPemain);
 el.selectGerakan.addEventListener("change", perbaruiInfoGerakan);
 el.selectDurasi.addEventListener("change", perbaruiInfoGerakan);
@@ -672,29 +726,57 @@ el.selectSisi.addEventListener("change", () => {
   sudutHalus = null;
 });
 
-el.btnSolo.addEventListener("click", () => mulaiPersiapan(7));
-el.btnMainLagi.addEventListener("click", () => {
-  if (koneksiPeer && koneksiPeer.open && adalahHost) {
-    kirimDataPeer({
-      tipe: "mulai",
-      gerakan: el.selectGerakan.value,
-      durasi: parseInt(el.selectDurasi.value, 10) || 30
-    });
+el.btnBukaAturan.addEventListener("click", () => bukaModalAturan(null));
+el.btnBukaAturanRoom.addEventListener("click", () => bukaModalAturan(null));
+el.btnBatalAturan.addEventListener("click", () => tutupModalAturan(true));
+el.btnTutupAturan.addEventListener("click", () => tutupModalAturan(true));
+el.modalAturan.addEventListener("click", (e) => {
+  if (e.target === el.modalAturan) {
+    tutupModalAturan(true);
   }
-  mulaiPersiapan(7);
 });
+
+el.checkboxSetujuAturan.addEventListener("change", () => {
+  el.btnKonfirmasiAturan.disabled = !el.checkboxSetujuAturan.checked;
+});
+
+el.btnKonfirmasiAturan.addEventListener("click", () => {
+  if (!el.checkboxSetujuAturan.checked) return;
+  aturanDisetujui = true;
+  const aksi = aksiTertundaSetelahAturan;
+  aksiTertundaSetelahAturan = null;
+  tutupModalAturan(false);
+  if (typeof aksi === "function") {
+    aksi();
+  } else {
+    setStatus("Peraturan sudah disetujui. Siap memulai permainan!");
+  }
+});
+
+el.btnSolo.addEventListener("click", () => {
+  jalankanDenganAturan(() => mulaiPersiapan(7));
+});
+
+el.btnMainLagi.addEventListener("click", () => {
+  jalankanDenganAturan(() => {
+    if (koneksiPeer && koneksiPeer.open && adalahHost) {
+      kirimDataPeer({
+        tipe: "mulai",
+        gerakan: el.selectGerakan.value,
+        durasi: parseInt(el.selectDurasi.value, 10) || 30
+      });
+    }
+    mulaiPersiapan(7);
+  });
+});
+
 el.btnReset.addEventListener("click", resetPermainan);
 
 el.btnBuatRoom.addEventListener("click", buatRoom);
 el.btnGabungRoom.addEventListener("click", gabungRoom);
 el.btnKeluarRoom.addEventListener("click", keluarRoom);
 el.btnMulaiDuel.addEventListener("click", () => {
-  kirimDataPeer({
-    tipe: "mulai",
-    gerakan: el.selectGerakan.value,
-    durasi: parseInt(el.selectDurasi.value, 10) || 30
-  });
-  mulaiPersiapan(7);
+  jalankanDenganAturan(mulaiDuelHost);
 });
 
 inisialisasi();

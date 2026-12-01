@@ -62,12 +62,14 @@
             <input type="text" id="input-kode-room" placeholder="Kode Room" maxlength="6" />
             <button id="btn-gabung-room" class="btn secondary" disabled>Gabung</button>
           </div>
+          <button id="btn-buka-aturan" type="button" class="btn ghost">Peraturan</button>
         </div>
 
         <div class="room-active hidden" id="room-info">
           <span class="badge" id="badge-room">ROOM: -----</span>
           <span class="room-peer-status" id="status-koneksi">Menunggu lawan...</span>
           <button id="btn-mulai-duel" class="btn primary hidden">Mulai Duel (7s)</button>
+          <button id="btn-buka-aturan-room" type="button" class="btn ghost">Peraturan</button>
           <button id="btn-keluar-room" class="btn danger-outline">Keluar Room</button>
         </div>
       </div>
@@ -145,6 +147,50 @@
         </footer>
       </section>
     </main>
+  </div>
+
+  <div id="modal-aturan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-aturan-judul">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">PANDUAN &amp; ATURAN MAIN</span>
+          <h2 id="modal-aturan-judul">Peraturan Sebelum Memulai</h2>
+        </div>
+        <button id="btn-tutup-aturan" type="button" class="btn-close" aria-label="Tutup peraturan">&times;</button>
+      </div>
+
+      <div class="aturan-fokus" id="aturan-fokus-gerakan">
+        <strong>Gerakan Terpilih: SQUAT</strong> — Posisikan pinggul, lutut, dan pergelangan kaki terlihat jelas di kamera.
+      </div>
+
+      <ol class="aturan-list">
+        <li>
+          <strong>Posisi &amp; Pencahayaan Kamera:</strong> Pastikan bagian tubuh yang dipantau masuk ke dalam *frame* kamera dengan pencahayaan yang cukup terang agar *landmark* pose terbaca stabil.
+        </li>
+        <li>
+          <strong>Repetisi Penuh (1 Rep = 1 Siklus):</strong> Satu repetisi dihitung ketika gerakan turun/buka mencapai batas sudut yang ditentukan lalu kembali ke posisi awal secara penuh. Gerakan setengah-setengah bisa membuat hitungan tidak bertambah.
+        </li>
+        <li>
+          <strong>Persiapan 7 Detik &amp; Waktu Aktif:</strong> Gunakan hitung mundur 7 detik untuk mengambil posisi awal. Skor hanya tercatat saat *timer* permainan aktif berjalan.
+        </li>
+        <li>
+          <strong>Aturan Mode Duel Room:</strong> Host menentukan jenis gerakan dan durasi duel. Skor kedua pemain disinkronkan secara *real-time* melalui koneksi room; jika koneksi terputus, status duel akan menyesuaikan.
+        </li>
+        <li>
+          <strong>Keamanan &amp; Sportivitas:</strong> Lakukan pemanasan ringan sebelum mulai, beri ruang gerak yang aman di sekitar kamu, dan hentikan latihan bila terasa nyeri atau pusing.
+        </li>
+      </ol>
+
+      <label class="aturan-check">
+        <input type="checkbox" id="checkbox-setuju-aturan" />
+        <span>Saya sudah membaca dan memahami peraturan permainan</span>
+      </label>
+
+      <div class="modal-footer">
+        <button id="btn-batal-aturan" type="button" class="btn secondary">Tutup</button>
+        <button id="btn-konfirmasi-aturan" type="button" class="btn primary" disabled>Setuju &amp; Lanjutkan</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="script.js"></script>
